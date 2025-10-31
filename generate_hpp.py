@@ -6,17 +6,18 @@ NF = 6172       # number of frames in original animation (numbering starts at 1)
 FP = 4          # reduction factor in frame number
 SC = (128, 64)  # screen resolution (width, height)
 
-def convert(frame, f):
-    img = Image.open(f"frames/out{frame:04d}.jpg")
+def import_frame(fr, thr = 0):
+    img = Image.open(f"frames/out{fr:04d}.jpg")
     img = img.resize(SZ)
     img = img.convert("1")
-    d1 = [i if i==0 else 1 for i in img.getdata()]
-    d2 = [int("".join(map(str, d1[i:i+8])), 2) for i in range(0, len(d1), 8)]
-    return "\t{" + ','.join([str(i) for i in d2]) + "},\n"
+    return [int(i>thr) for i in img.getdata()]
+
+def convert_raw(fr):
+    return [int("".join(map(str, fr[i:i+8])), 2) for i in range(0, len(fr), 8)]
 
 def main():
     offx, offy = int((SC[0]-SZ[0]) / 2), int((SC[1]-SZ[1]) / 2)
-    f = open("badapple_data.hpp", 'w')
+    f = open("badapple_data1.hpp", 'w')
     f.write("#ifndef BADAPPLE_HPP\n#define BADAPPLE_HPP\n\n")
     f.write(f"const byte BA_SCRW = {SC[0]:d}, BA_SCRH = {SC[1]:d};\n")
     f.write(f"const byte BA_FRMW = {SZ[0]:d}, BA_FRMH = {SZ[1]:d};\n")
@@ -25,7 +26,8 @@ def main():
     f.write("const byte BA_DATA[BA_NFRS][BA_NBTS] = {\n")
 
     for i in range(1, NF+1, FP):
-        f.write(convert(i, f))
+        frame = convert_raw(import_frame(i))
+        f.write("\t{" + ','.join([str(i) for i in frame]) + "},\n")
 
     f.write("};\n\n#endif")
 
