@@ -5,13 +5,35 @@
 Adafruit_SSD1306 display(OLED_SW, OLED_SH, &Wire, -1);
 int frame = 0;
 
-void draw_frame() {
-    for (int i=0; i<688; i++) {
+void draw_frame_raw(int fr) {
+    for (int i=0; i<BA_NFRS; i++) {
         for (byte j=0; j<8; j++) {
             int x = (8*i+j) % BA_FRMW;
             int y = (8*i+j) / BA_FRMW;
-            if (BA_DATA[frame][i] & 1 << (7-j))
+            if (BA_DATA[fr][i] & 1 << (7-j))
                 display.drawPixel(x+BA_OFFX, y+BA_OFFY, SSD1306_WHITE);
+        }
+    }
+}
+
+void draw_frame_rle(int fr) {
+    int ix = 0;
+    for (int y=0; y<BA_FRMH; y++) {
+        byte tot = 0, x = 0;
+        bool col = BA_DATA[fr][ix++] > 0;
+        while (tot < BA_FRMW) {
+            byte npx = BA_DATA[fr][ix++];
+            tot += npx;
+
+            if (col) {
+                for (int i=0; i<npx; i++) {
+                    display.drawPixel(x+++BA_OFFX, y+BA_OFFY, SSD1306_WHITE);
+                }
+            } else {
+                x += npx;
+            }
+
+            col = !col;
         }
     }
 }
@@ -32,8 +54,7 @@ void setup() {
 void loop() {
     display.clearDisplay(); // fillScreen() ?
 
-    draw_frame();
-    frame++;
+    draw_frame_rle(frame++);
 
     display.display();
     delay(OLED_FRAME);

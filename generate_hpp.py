@@ -1,35 +1,74 @@
 from PIL import Image
 
-#SZ = (43, 32)
-SZ = (86, 64)   # converted image size
-NF = 6172       # number of frames in original animation (numbering starts at 1)
-FP = 4          # reduction factor in frame number
-SC = (128, 64)  # screen resolution (width, height)
+class Badapple:
+    IMG_SZ = (43, 32)
+    #IMG_SZ  = ( 86, 64)
+    SCR_SZ  = (128, 64)
+    OFFSET  = ( 21,  0)
+    NFRAMES = 6172
+    STEP    = 40
 
-def import_frame(fr, thr = 0):
-    img = Image.open(f"frames/out{fr:04d}.jpg")
-    img = img.resize(SZ)
-    img = img.convert("1")
-    return [int(i>thr) for i in img.getdata()]
+    def __init__(self, f):
+        self.f = f
 
-def convert_raw(fr):
-    return [int("".join(map(str, fr[i:i+8])), 2) for i in range(0, len(fr), 8)]
+    def _basic_start_headers(self):
+        self.f.write("#ifndef BADAPPLE_HPP\n#define BADAPPLE_HPP\n\n")
+        self.f.write(f"const byte BA_FRMW = {self.IMG_SZ[0]:d}, BA_FRMH = {self.IMG_SZ[1]:d};\n")
+        self.f.write(f"const byte BA_SCRW = {self.SCR_SZ[0]:d}, BA_SCRH = {self.SCR_SZ[1]:d};\n")
+        self.f.write(f"const byte BA_OFFX = {self.OFFSET[0]:d}, BA_OFFY = {self.OFFSET[1]:d};\n")
+        self.f.write(f"const int  BA_NFRS = {int(self.NFRAMES/self.STEP)+1};\n");
+
+    def start_headers(self):
+        self._basic_start_headers()
+        self.f.write(f"const int  BA_NBTS = {int(self.IMG_SZ[0]*self.IMG_SZ[1]/8):d};\n")
+        self.f.write("const byte BA_DATA[BA_NFRS][BA_NBTS] = {\n")
+
+    def _basic_end_headers(self):
+        self.f.write("\n#endif")
+
+    def end_headers(self):
+        self.f.write("};\n")
+        self._basic_end_headers()
+
+    def write_frame(self, fr):
+        data = [int("".join(map(str, fr[i:i+8])), 2) for i in range(0, len(fr), 8)]
+        self.f.write("\t{" + ','.join([str(i) for i in data]) + "},\n")
+
+    @classmethod
+    def import_frame(cls, fr, thr = 0):
+        img = Image.open(f"frames/out{fr:04d}.jpg").resize(cls.IMG_SZ).convert("1")
+        return [int(i>thr) for i in img.getdata()]
+
+class Badapple_RLE(Badapple):
+    def start_headers(self):
+        self._basic_start_headers()
+        self.f.write("const byte* BA_DATA[BA_NFRS] = {\n")
+
+    def write_frame(self, fr):
+        data = []
+        for y in range(self.IMG_SZ[1]):
+            line = fr[y*self.IMG_SZ[0]:(y+1)*self.IMG_SZ[0]]
+            data.append(line[0])
+            cur = line[0]
+            count = 0
+            for px in line:
+                if px == cur:
+                    count += 1
+                    continue
+                else:
+                    data.append(count)
+                    cur = px
+                    count = 1
+            data.append(count)
+        self.f.write("\tnew byte[]{" + ','.join([str(i) for i in data]) + "},\n")
 
 def main():
-    offx, offy = int((SC[0]-SZ[0]) / 2), int((SC[1]-SZ[1]) / 2)
-    f = open("badapple_data1.hpp", 'w')
-    f.write("#ifndef BADAPPLE_HPP\n#define BADAPPLE_HPP\n\n")
-    f.write(f"const byte BA_SCRW = {SC[0]:d}, BA_SCRH = {SC[1]:d};\n")
-    f.write(f"const byte BA_FRMW = {SZ[0]:d}, BA_FRMH = {SZ[1]:d};\n")
-    f.write(f"const byte BA_OFFX = {offx:d}, BA_OFFY = {offy:d};\n")
-    f.write(f"const int BA_NFRS = {int(NF/FP)+1}, BA_NBTS = {int(SZ[0]*SZ[1]/8):d};\n")
-    f.write("const byte BA_DATA[BA_NFRS][BA_NBTS] = {\n")
-
-    for i in range(1, NF+1, FP):
-        frame = convert_raw(import_frame(i))
-        f.write("\t{" + ','.join([str(i) for i in frame]) + "},\n")
-
-    f.write("};\n\n#endif")
+    with open("badapple_data.hpp", 'w') as f:
+        ba = Badapple_RLE(f)
+        ba.start_headers()
+        for i in range(1, ba.NFRAMES, ba.STEP):
+            ba.write_frame(ba.import_frame(i))
+        ba.end_headers()
 
 if __name__ == "__main__":
     main()

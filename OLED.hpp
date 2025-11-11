@@ -11,6 +11,6 @@
 #define OLED_SDA     5          // GPIO pin used for SDA
 #define OLED_SCL     4          // GPIO pin used for SCL
 #define OLED_ADDR    0x3C       // Memory address for OLED screen
-#define OLED_FRAME   500         // Frame duration
+#define OLED_FRAME   50         // Frame duration
 
 #endif

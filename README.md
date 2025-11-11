@@ -12,4 +12,10 @@ Edit generate_hpp.py to have the right settings, generate badapple_data.hpp, edi
 
 *To do*
 
-* Implement [Run-Length Encoding](https://en.wikipedia.org/wiki/Run-length_encoding), see if it can significantly reduce data size.
+* Compare RLE in space vs time
+
+* Implement frame-wise RLE instead of row-wise RLE
+
+* Organize encoding strategies into separate C++ classes
+
+* Figure out other compression algorithms
