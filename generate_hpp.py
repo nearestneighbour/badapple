@@ -8,7 +8,7 @@ IMG_SZ  = (43, 32)
 OFFSET  = ((SCR_SZ[0]-IMG_SZ[0])//2, (SCR_SZ[1]-IMG_SZ[1])//2)
 STEP    = 40
 
-class Badapple:
+class Badapple_RAW:
     FNAME   = "badapple_data_1_RAW.hpp"
 
     def __enter__(self, fname = None):
@@ -20,7 +20,7 @@ class Badapple:
         self.f.close()
 
     def _basic_start_headers(self):
-        self.f.write("#ifndef BADAPPLE_HPP\n#define BADAPPLE_HPP\n\n")
+        self.f.write("#ifndef BADAPPLE_DATA_HPP\n#define BADAPPLE_DATA_HPP\n\n")
         self.f.write(f"const byte BA_FRMW = {IMG_SZ[0]:d}, BA_FRMH = {IMG_SZ[1]:d};\n")
         self.f.write(f"const byte BA_SCRW = {SCR_SZ[0]:d}, BA_SCRH = {SCR_SZ[1]:d};\n")
         self.f.write(f"const byte BA_OFFX = {OFFSET[0]:d}, BA_OFFY = {OFFSET[1]:d};\n")
@@ -47,7 +47,7 @@ class Badapple:
         img = Image.open(f"frames/out{fr:04d}.jpg").resize(IMG_SZ).convert("1")
         return [int(i>thr) for i in img.getdata()]
 
-class Badapple_RLE(Badapple):
+class Badapple_RLE(Badapple_RAW):
     FNAME   = "badapple_data_2_RLE.hpp"
 
     def start_headers(self):
