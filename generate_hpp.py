@@ -3,13 +3,13 @@ from PIL import Image
 # Settings
 NFRAMES = 6172
 SCR_SZ  = (128, 64)
-IMG_SZ  = (43, 32)
-#IMG_SZ  = ( 86, 64)
+#IMG_SZ  = (43, 32)
+IMG_SZ  = ( 86, 64)
 OFFSET  = ((SCR_SZ[0]-IMG_SZ[0])//2, (SCR_SZ[1]-IMG_SZ[1])//2)
-STEP    = 40
+STEP    = 30
 
 class Badapple_RAW:
-    FNAME   = "badapple_data_1_RAW.hpp"
+    FNAME = "badapple_data_1_RAW.hpp"
 
     def __enter__(self, fname = None):
         fname = fname if fname else self.FNAME
@@ -48,7 +48,7 @@ class Badapple_RAW:
         return [int(i>thr) for i in img.getdata()]
 
 class Badapple_RLE(Badapple_RAW):
-    FNAME   = "badapple_data_2_RLE.hpp"
+    FNAME = "badapple_data_2_RLE.hpp"
 
     def start_headers(self):
         self._basic_start_headers()
@@ -59,21 +59,42 @@ class Badapple_RLE(Badapple_RAW):
         for y in range(IMG_SZ[1]):
             line = fr[y*IMG_SZ[0]:(y+1)*IMG_SZ[0]]
             data.append(line[0])
-            cur = line[0]
+            curr = line[0]
             count = 0
             for px in line:
-                if px == cur:
+                if px == curr:
                     count += 1
                     continue
                 else:
                     data.append(count)
-                    cur = px
+                    curr = px
                     count = 1
             data.append(count)
         self.f.write("\tnew byte[]{" + ','.join([str(i) for i in data]) + "},\n")
 
+class Badapple_RLE_Frame(Badapple_RAW):
+    FNAME = "badapple_data_3_RLE_Frame.hpp"
+
+    def start_headers(self):
+        self._basic_start_headers()
+        self.f.write("const short int* BA_DATA[BA_NFRS] = {\n")
+
+    def write_frame(self, fr):
+        curr = fr[0]
+        data = [curr]
+        count = 1
+        for i in range(1, len(fr)):
+            if fr[i] == curr:
+                count += 1
+            else:
+                data.append(count)
+                count = 1
+                curr = fr[i]
+        data.append(count)
+        self.f.write("\tnew short int[]{" + ','.join([str(i) for i in data]) + "},\n")
+
 def main():
-    with Badapple_RLE() as ba:
+    with Badapple_RLE_Frame() as ba:
         ba.start_headers()
         for i in range(1, NFRAMES, STEP):
             ba.write_frame(ba.import_frame(i))
