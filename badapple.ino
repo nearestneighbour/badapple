@@ -27,9 +27,9 @@ void setup() {
 }
 
 void loop() {
-    display.clearDisplay(); // fillScreen() ?
+    display.clearDisplay();
 
-    ba.draw_frame(); // wrong
+    ba.draw_frame();
 
     display.display();
     delay(OLED_FRAME);

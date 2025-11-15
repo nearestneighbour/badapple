@@ -23,7 +23,7 @@ public:
 			col = !col;
 		}
 
-		frame++;
+		next();
 	}
 };
 

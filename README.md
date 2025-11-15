@@ -8,14 +8,10 @@ I got the extracted frames from: https://github.com/trung-kieen/bad-apple-ascii/
 
 *How*
 
-Edit generate_hpp.py to have the right settings, generate badapple_data.hpp, edit OLED.hpp accordingly, use Arduino IDE to upload to the chip.
+Edit generate_hpp.py to have the right settings, generate a HPP file, edit OLED.hpp if necessary, use Arduino IDE to upload binaries.
 
 *To do*
 
-* Compare RLE in space vs time
-
-* Implement frame-wise RLE instead of row-wise RLE
-
-* Organize encoding strategies into separate C++ classes
+* In Badapple_RLE_Full, figure out method to store data in short ints when only 2-3 data points are larger than 2^16.
 
 * Figure out other compression algorithms

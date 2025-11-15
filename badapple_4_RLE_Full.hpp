@@ -42,7 +42,15 @@ public:
 			}
 		}
 
-		frame++;
+		next();
+	}
+
+	int next() {
+		Badapple::next();
+		if (frame == 0) {
+			ix = 1, rest = 0, col = BA_DATA[0];
+		}
+		return frame;
 	}
 };
 

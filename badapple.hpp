@@ -10,9 +10,9 @@ protected:
 
 public:
     Badapple(Adafruit_SSD1306& disp) : disp(disp) {}
-    int next() { return ++frame; }
+    int next() { return (++frame == BA_NFRS ? frame = 0 : frame); }
 
-    //virtual void draw_frame() = 0;
+    virtual void draw_frame() = 0;
 };
 
 #endif
