@@ -6,10 +6,10 @@ SCR_SZ  = (128, 64)
 #IMG_SZ  = (43, 32)
 IMG_SZ  = ( 86, 64)
 OFFSET  = ((SCR_SZ[0]-IMG_SZ[0])//2, (SCR_SZ[1]-IMG_SZ[1])//2)
-STEP    = 10
+STEP    = 2
 
 class Badapple:
-    def __init__(self, fname = '', headers = True):
+    def __init__(self, fname = "", headers = True):
         self.fname = fname if fname else self.FNAME
         self.headers = headers
 
@@ -18,7 +18,7 @@ class Badapple:
         self.f.write(f"const byte BA_FRMW = {IMG_SZ[0]:d}, BA_FRMH = {IMG_SZ[1]:d};\n")
         self.f.write(f"const byte BA_SCRW = {SCR_SZ[0]:d}, BA_SCRH = {SCR_SZ[1]:d};\n")
         self.f.write(f"const byte BA_OFFX = {OFFSET[0]:d}, BA_OFFY = {OFFSET[1]:d};\n")
-        self.f.write(f"const int  BA_NFRS = {int(NFRAMES/STEP)+1};\n");
+        self.f.write(f"const short int BA_NFRS = {int(NFRAMES/STEP)+1};\n");
 
     def end_headers(self):
         self.f.write("};\n\n#endif")
@@ -43,7 +43,7 @@ class Badapple:
             self.write_frame(loadfn(i))
 
     @classmethod
-    def import_frame(cls, fr, thr = 0):
+    def import_frame(cls, fr, thr = 0.5):
         img = Image.open(f"frames/out{fr:04d}.jpg").resize(IMG_SZ).convert("1")
         return [int(i>thr) for i in img.getdata()]
 
@@ -121,11 +121,14 @@ class Badapple_RLE_Full(Badapple):
             for j in fr:
                 if j == curr:
                     count += 1
+                    if count == 255:
+                        data += [count, 0]
+                        count = 0
                 else:
                     data.append(count)
                     count = 1
                     curr = j
-        self.f.write(f"const unsigned short int BA_DATA[{len(data)}] = {{\n")
+        self.f.write(f"const byte BA_DATA[{len(data)}] = {{\n")
         self.f.write(','.join([str(i) for i in data]))
 
 def main():
