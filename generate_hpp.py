@@ -6,7 +6,7 @@ SCR_SZ  = (128, 64)
 #IMG_SZ  = (43, 32)
 IMG_SZ  = ( 86, 64)
 OFFSET  = ((SCR_SZ[0]-IMG_SZ[0])//2, (SCR_SZ[1]-IMG_SZ[1])//2)
-STEP    = 2
+STEP    = 1
 
 class Badapple:
     def __init__(self, fname = "", headers = True):
@@ -109,9 +109,9 @@ class Badapple_RLE_Full(Badapple):
     FNAME = "badapple_data_4_RLE_Full.hpp"
 
     def write_frame(self, fr):
-        raise NotImplementedError("Use Badapple_RLE_Cont.write_frames(self, it, loadfn = None) instead")
+        raise NotImplementedError("Use Badapple_RLE_Full.write_frames() instead")
 
-    def write_frames(self, it, loadfn = None):
+    def write_frames(self, it, loadfn = None, write = True, bits = 8):
         loadfn = loadfn if loadfn else self.import_frame
         curr = loadfn(it[0])[0]
         data = [curr]
@@ -121,15 +121,17 @@ class Badapple_RLE_Full(Badapple):
             for j in fr:
                 if j == curr:
                     count += 1
-                    if count == 255:
+                    if count == 2**bits-1:
                         data += [count, 0]
                         count = 0
                 else:
                     data.append(count)
                     count = 1
                     curr = j
-        self.f.write(f"const byte BA_DATA[{len(data)}] = {{\n")
-        self.f.write(','.join([str(i) for i in data]))
+        if write:
+            self.f.write(f"const byte BA_DATA[{len(data)}] = {{\n")
+            self.f.write(','.join([str(i) for i in data]))
+        return data
 
 def main():
     with Badapple_RLE_Full() as ba:

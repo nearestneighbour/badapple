@@ -12,6 +12,4 @@ Edit generate_hpp.py to have the right settings, generate a HPP file, edit OLED.
 
 *To do*
 
-* In Badapple_RLE_Full, figure out method to store data in short ints when only 2-3 data points are larger than 2^16.
-
-* Figure out other compression algorithms
+* Figure out other compression algorithms. Currently the best approach (RLE across frames using 7-bit integers) yields a data size of 1301727 bytes - down from 4246336 bytes for the uncompressed data.
